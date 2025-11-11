@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Parser - Smart resume filtering for recruiters</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-content">
+                <div class="header-title">
+                    <h1>Resume Parser</h1>
+                    <p>Smart resume filtering for recruiters</p>
+                </div>
+                <div class="header-stats">
+                    <span>Total Resumes</span>
+                    <span id="totalResumes" class="stat-number">0</span>
+                    <a href="#" class="clear-all-btn" onclick="clearAll(event)">Clear All</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs">
+            <button class="tab-button active" onclick="switchTab('upload')">Upload Resumes</button>
+            <button class="tab-button" onclick="switchTab('filter')">Filter & Rank</button>
+        </div>
+
+        <!-- Content Area -->
+        <div class="content">
+            <!-- Upload Tab -->
+            <div id="uploadTab" class="tab-content active">
+                <div class="upload-section">
+                    <div class="upload-card">
+                        <h2>
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                            Upload Resumes
+                        </h2>
+                        <p class="upload-description">Drag and drop or click to upload up to 100 resumes (PDF, DOCX, TXT)</p>
+                        
+                        <div class="dropzone" id="dropzone">
+                            <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
+                                <polyline points="13 2 13 9 20 9"></polyline>
+                            </svg>
+                            <p>Drop resume files here</p>
+                            <p class="or-text">or</p>
+                            <button class="browse-btn" onclick="document.getElementById('fileInput').click()">Browse Files</button>
+                            <input type="file" id="fileInput" multiple accept=".pdf,.docx,.txt" style="display: none;">
+                            <p class="file-info">Supported formats: PDF, DOCX, TXT | Max 100 files</p>
+                        
+                            <!-- Selected Files Preview -->
+                            <div id="selectedFilesContainer" class="selected-files" style="display: none;">
+                                <div class="selected-files-header">
+                                    <h4 id="selectedFilesTitle">Selected Files (0)</h4>
+                                </div>
+                                <div class="selected-files-list" id="selectedFilesList" role="list"></div>
+                            </div>
+                        </div>
+
+                        <button class="upload-submit-btn" id="uploadBtn" onclick="uploadFiles()" style="display: none;">
+                            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                            Upload Resumes
+                        </button>
+                    </div>
+
+                    <!-- Upload Progress -->
+                    <div id="uploadProgress" class="upload-progress" style="display: none;">
+                        <div class="progress-bar">
+                            <div id="progressFill" class="progress-fill"></div>
+                        </div>
+                        <p id="progressText">Uploading... 0%</p>
+                    </div>
+
+                    <!-- Uploaded Resumes List -->
+                    <div id="resumesList" class="resumes-list" style="display: none;">
+                        <h3>Uploaded Resumes</h3>
+                        <div id="resumesGrid" class="resumes-grid"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Tab -->
+            <div id="filterTab" class="tab-content">
+                <div class="filter-section">
+                    <div class="filter-card">
+                        <h2>
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <path d="m21 21-4.35-4.35"></path>
+                            </svg>
+                            Filter & Rank Resumes
+                        </h2>
+                        <p class="filter-description">Enter job requirements or keywords to find the best matching candidates</p>
+                        
+                        <div class="search-box">
+                            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <path d="m21 21-4.35-4.35"></path>
+                            </svg>
+                            <input 
+                                type="text" 
+                                id="searchInput" 
+                                class="search-input" 
+                                placeholder="e.g., Java Developer, Python Backend, UI/UX Designer"
+                                onkeypress="if(event.key === 'Enter') searchResumes()">
+                            <button class="search-btn" onclick="searchResumes()">Search</button>
+                        </div>
+
+                        <div class="download-buttons">
+                            <button class="download-btn json-btn" onclick="downloadResults('json')">
+                                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                                </svg>
+                                Download JSON
+                            </button>
+                            <button class="download-btn csv-btn" onclick="downloadResults('csv')">
+                                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                                </svg>
+                                Download CSV
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Results -->
+                    <div id="resultsContainer" class="results-container" style="display: none;">
+                        <div class="results-header">
+                            <h3>Ranked Candidates (<span id="resultCount">0</span>)</h3>
+                            <a href="#" class="sort-link" onclick="sortResults(event)">Sorted by Match Score</a>
+                        </div>
+                        <div id="resultsList" class="results-list"></div>
+                    </div>
+
+                    <!-- No Results -->
+                    <div id="noResults" class="no-results" style="display: none;">
+                        <p>No resumes found. Please upload resumes first.</p>
+                    </div>
+
+                    <!-- Empty State -->
+                    <div id="emptyState" class="empty-state">
+                        <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                        </svg>
+                        <p>Upload resumes first to search and filter candidates</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Resume Details -->
+    <div id="resumeModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+            <div id="modalBody" class="modal-body"></div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
